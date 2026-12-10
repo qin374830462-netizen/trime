@@ -44,18 +44,26 @@ jobs:
           java-version: 17
           cache: gradle
 
-      - name: Allow Android CLI downgrade
+      - name: Patch Android CLI setup
         run: |
           python3 - <<'PY'
           from pathlib import Path
 
           path = Path("script/ci/setup_android_cli.py")
           text = path.read_text(encoding="utf-8")
-          needle = '"sdk", "install", "cmdline-tools/22.0"'
-          replacement = '"sdk", "install", "--force", "cmdline-tools/22.0"'
-          if needle not in text:
-              raise SystemExit("setup_android_cli.py anchor not found")
-          path.write_text(text.replace(needle, replacement, 1), encoding="utf-8")
+
+          if '"platform-tools@37.0.1"' not in text:
+              raise SystemExit("platform-tools pin not found")
+          if 'require_revision(sdk / "platform-tools"' not in text:
+              raise SystemExit("platform-tools revision check not found")
+
+          # The runner image may ship a newer platform-tools than the pinned one.
+          # Keep the runner's copy and skip the exact-revision check.
+          text = text.replace('"cmdline-tools/22.0", "platform-tools@37.0.1",', '"cmdline-tools/22.0",')
+          text = text.replace('    require_revision(sdk / "platform-tools" / "source.properties", "37.0.1")\n', '')
+          text = text.replace('"sdk", "install", "cmdline-tools/22.0"', '"sdk", "install", "--force", "cmdline-tools/22.0"')
+
+          path.write_text(text, encoding="utf-8")
           PY
 
       - name: Setup Android SDK
