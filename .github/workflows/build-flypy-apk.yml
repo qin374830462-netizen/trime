@@ -44,6 +44,20 @@ jobs:
           java-version: 17
           cache: gradle
 
+      - name: Allow Android CLI downgrade
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("script/ci/setup_android_cli.py")
+          text = path.read_text(encoding="utf-8")
+          needle = '"sdk", "install", "cmdline-tools/22.0"'
+          replacement = '"sdk", "install", "--force", "cmdline-tools/22.0"'
+          if needle not in text:
+              raise SystemExit("setup_android_cli.py anchor not found")
+          path.write_text(text.replace(needle, replacement, 1), encoding="utf-8")
+          PY
+
       - name: Setup Android SDK
         shell: python
         run: |
