@@ -1,0 +1,54 @@
+# 小鹤双拼键盘：26 键 QWERTY + 键位提示
+# 提示内容对应 double_pinyin_flypy.schema.yaml 的 speller/algebra。
+patch:
+  "preset_keyboards/flypy":
+    name: 小鹤双拼
+    author: "custom"
+    ascii_mode: 0
+    ascii_keyboard: letter
+    width: 10
+    height: 52
+    lock: true
+    keys:
+      # 第一行：声母/韵母提示
+      - {click: 'q', hint: 'iu'}
+      - {click: 'w', hint: 'ei'}
+      - {click: 'e', hint: 'e'}
+      - {click: 'r', hint: 'uan'}
+      - {click: 't', hint: 'üe'}
+      - {click: 'y', hint: 'un'}
+      - {click: 'u', hint: 'sh'}
+      - {click: 'i', hint: 'ch'}
+      - {click: 'o', hint: 'uo'}
+      - {click: 'p', hint: 'ie'}
+      # 第二行
+      - {click: 'a', hint: 'a', long_click: select_all}
+      - {click: 's', hint: 'ong'}
+      - {click: 'd', hint: 'ai'}
+      - {click: 'f', hint: 'en'}
+      - {click: 'g', hint: 'eng'}
+      - {click: 'h', hint: 'ang'}
+      - {click: 'j', hint: 'an'}
+      - {click: 'k', hint: 'ing/uai'}
+      - {click: 'l', hint: 'iang/uang'}
+      - {click: "'", long_click: '"'}
+      # 第三行
+      - {click: Shift_L, width: 15}
+      - {click: 'z', hint: 'ou'}
+      - {click: 'x', hint: 'ia/ua', long_click: cut}
+      - {click: 'c', hint: 'ao', long_click: copy}
+      - {click: 'v', hint: 'zh/ui', long_click: paste}
+      - {click: 'b', hint: 'in'}
+      - {click: 'n', hint: 'iao'}
+      - {click: 'm', hint: 'ian'}
+      - {click: BackSpace, width: 15}
+      # 第四行
+      - {click: Keyboard_symbols, long_click: Keyboard_number, width: 15}
+      - {click: ',', long_click: clipboard_window, width: 10}
+      - {click: space, long_click: Schema_switch, width: 40}
+      - {click: '.', width: 10}
+      - {click: Return, width: 25}
+
+  # 让这套键盘出现在键盘列表里
+  "style/keyboards/+":
+    - flypy

@@ -1,0 +1,80 @@
+name: Build Flypy APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop, main]
+    paths:
+      - ".github/workflows/build-flypy-apk.yml"
+      - "script/flypy/**"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    env:
+      BUILD_ABI: arm64-v8a
+      GIT_CONFIG_COUNT: "2"
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: "false"
+      GIT_CONFIG_KEY_1: core.eol
+      GIT_CONFIG_VALUE_1: lf
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Apply Flypy config
+        run: python3 script/flypy/apply_flypy.py
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Setup Android SDK
+        shell: python
+        run: |
+          import runpy
+          runpy.run_path("script/ci/setup_android_cli.py", run_name="__main__")
+
+      - name: Configure CMake
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+          import subprocess
+
+          sdk = Path(os.environ["ANDROID_HOME"])
+          cmake_dir = sdk / "cmake" / "3.31.6" / "bin"
+          cmake = cmake_dir / "cmake"
+          if not cmake.is_file():
+              raise SystemExit(f"Missing SDK CMake: {cmake}")
+          subprocess.run([str(cmake), "--version"], check=True)
+
+          with open(os.environ["GITHUB_PATH"], "a", encoding="utf-8") as stream:
+              stream.write(str(cmake_dir) + "\n")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as stream:
+              stream.write("CMAKE_EXECUTABLE=" + str(cmake) + "\n")
+
+      - name: Build debug APK
+        run: make debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: trime-flypy-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 30
